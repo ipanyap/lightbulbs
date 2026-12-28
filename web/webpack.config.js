@@ -6,9 +6,12 @@ module.exports = {
   output: {
     path: path.join(__dirname, '/dist'),
     filename: 'bundle.js',
+    publicPath: '/',
+    clean: true,
   },
   resolve: {
     extensions: ['.ts', '.tsx', '.js'],
+    modules: [path.resolve(__dirname, 'node_modules'), path.resolve(__dirname, '../node_modules')],
   },
   module: {
     rules: [
@@ -29,20 +32,7 @@ module.exports = {
           loader: 'babel-loader',
           options: {
             cacheDirectory: '../node_modules/.cache/babel-loader',
-            presets: [
-              [
-                '@babel/preset-env',
-                {
-                  targets: {
-                    browsers: ['>0.03%'],
-                  },
-                  useBuiltIns: 'entry',
-                  corejs: 3,
-                },
-              ],
-              '@babel/preset-typescript',
-              '@babel/preset-react',
-            ],
+            presets: ['@babel/preset-env', '@babel/preset-typescript', '@babel/preset-react'],
           },
         },
       },
@@ -57,4 +47,17 @@ module.exports = {
       template: './src/index.html',
     }),
   ],
+  devServer: {
+    historyApiFallback: true,
+    port: 8080,
+    proxy: [
+      {
+        context: ['/api'],
+        target: 'http://localhost:3000',
+        pathRewrite: {
+          '^/api': '',
+        },
+      },
+    ],
+  },
 };
